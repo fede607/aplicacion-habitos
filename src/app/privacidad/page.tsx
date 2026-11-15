@@ -45,8 +45,9 @@ export default function PrivacyPage() {
           en el propio enlace, sin cookies.
         </li>
         <li>
-          <b>Opiniones:</b> tu valoración y tu mensaje. El mensaje sólo lo lee el equipo de Year Arc y nunca se publica. Si marcas la casilla, tus estrellas
-          (4 o 5) se muestran en la web de forma anónima: sin nombre, sin avatar y sin mensaje.
+          <b>Opiniones:</b> tu valoración y tu mensaje. El mensaje sólo lo lee el equipo de Year Arc y nunca se publica. La casilla de mostrar tus estrellas viene marcada y puedes
+          quitarla cuando quieras; si la dejas, tus estrellas (4 o 5) se muestran en la web de forma anónima, tras la revisión del equipo: sin nombre,
+          sin avatar y sin mensaje.
         </li>
         <li>
           <b>Seguridad:</b> tu dirección IP, de forma temporal (se borra a los 2 días), para limitar intentos de registro y de acceso, y una
