@@ -206,8 +206,8 @@ export function WorkoutSetsEditor({
 
             <div className="grid grid-cols-[2rem_1fr_1fr_2.25rem] items-center gap-2 text-[11px] font-semibold tracking-wide text-muted uppercase">
               <span className="text-center">Serie</span>
-              <span>Reps</span>
-              <span>Kg</span>
+              <span className="text-center">Reps</span>
+              <span className="text-center">Kg</span>
               <span />
             </div>
             {ex.sets.map((s, i) => {
