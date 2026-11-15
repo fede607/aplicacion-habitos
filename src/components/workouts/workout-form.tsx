@@ -31,12 +31,21 @@ export function WorkoutForm({
   minDate,
   maxDate,
   prefill,
+  extra,
+  beforeSubmit,
+  afterSave,
 }: {
   workout?: WorkoutRow;
   defaultDate: string;
   minDate: string;
   maxDate: string;
   prefill?: WorkoutPrefill;
+  /** Sección adicional antes del botón Guardar (p. ej. las series en un entreno nuevo). */
+  extra?: React.ReactNode;
+  /** Comprobación extra antes de guardar: devuelve un error para no guardar nada. */
+  beforeSubmit?: () => string | null;
+  /** Tras guardar el entreno: devuelve a dónde ir (o null para ir a la lista, como siempre). */
+  afterSave?: (workout: WorkoutRow) => Promise<string | null>;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -59,12 +68,18 @@ export function WorkoutForm({
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        const extraError = beforeSubmit?.() ?? null;
+        if (extraError) {
+          toast.error(extraError);
+          return;
+        }
         startTransition(async () => {
           try {
             const res = await saveWorkout({ ...form, id: workout?.id });
             if (res.ok) {
+              const next = afterSave ? await afterSave(res.data) : null;
               toast.success("Entrenamiento guardado ✓");
-              router.push("/workouts");
+              router.push(next ?? "/workouts");
             } else {
               setErrors(res.fieldErrors ?? {});
               toast.error(res.error);
@@ -130,6 +145,8 @@ export function WorkoutForm({
       <Field label="Objetivo del siguiente entrenamiento" htmlFor="w-next" error={errors.nextGoal}>
         <Input id="w-next" value={form.nextGoal} maxLength={500} placeholder="Ej.: Subir 2,5 kg en press banca" onChange={(e) => set("nextGoal", e.target.value)} />
       </Field>
+
+      {extra}
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="lg" disabled={pending} className="flex-1 sm:flex-none">

@@ -38,6 +38,8 @@ export function WorkoutSetsEditor({
   suggestions,
   planExercises,
   readOnly = false,
+  draft = false,
+  onDraftChange,
 }: {
   workoutId: string;
   initial: ExerciseDraft[];
@@ -47,6 +49,9 @@ export function WorkoutSetsEditor({
   /** Ejercicios del plan de hoy (sólo si este entreno es de hoy y hay plan). */
   planExercises: { name: string; sets: number; reps: string }[] | null;
   readOnly?: boolean;
+  /** Modo «entreno nuevo»: sin botón propio; las series se guardan con el botón Guardar del entreno. */
+  draft?: boolean;
+  onDraftChange?: (exercises: ExerciseDraft[]) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -59,13 +64,18 @@ export function WorkoutSetsEditor({
   const dirty = snapshot(exercises) !== saved;
   const totals = useMemo(() => summarizeDrafts(exercises), [exercises]);
 
+  // En modo «entreno nuevo», quien guarda es el formulario del entreno: le pasamos siempre lo último escrito.
+  useEffect(() => {
+    onDraftChange?.(exercises);
+  }, [exercises, onDraftChange]);
+
   // Aviso del navegador si intentas salir con series sin guardar.
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || draft) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, draft]);
 
   if (readOnly) {
     return (
@@ -270,8 +280,12 @@ export function WorkoutSetsEditor({
         </div>
       ) : null}
 
-      <p className="text-xs text-muted">Los kilos son opcionales. En ejercicios por tiempo (plancha), apunta los segundos en «Reps». Estos datos son sólo tuyos.</p>
+      <p className="text-xs text-muted">
+        Los kilos son opcionales. En ejercicios por tiempo (plancha), apunta los segundos en «Reps». Estos datos son sólo tuyos.
+        {draft ? " Se guardan al pulsar Guardar." : ""}
+      </p>
 
+      {draft ? null : (
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" size="lg" disabled={pending || !dirty} onClick={save} className="flex-1 sm:flex-none">
           {pending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : null}
@@ -279,6 +293,7 @@ export function WorkoutSetsEditor({
         </Button>
         {dirty ? <span className="text-sm text-warning">Hay cambios sin guardar</span> : saved !== snapshot([]) ? <span className="text-sm text-muted">Guardado ✓</span> : null}
       </div>
+      )}
     </div>
   );
 }

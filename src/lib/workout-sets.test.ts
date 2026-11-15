@@ -53,7 +53,7 @@ describe("buildPayload", () => {
   });
 
   it("explica qué falta", () => {
-    expect(buildPayload([ex("Press", [["", "50"]])])).toMatchObject({ ok: false, error: expect.stringContaining("repeticiones de la serie 1 de «Press»") });
+    expect(buildPayload([ex("Press", [["", "50"]])])).toMatchObject({ ok: false, error: expect.stringContaining("Faltan las repeticiones de la serie 1 de «Press»") });
     expect(buildPayload([ex("", [["10", "20"]])])).toMatchObject({ ok: false, error: expect.stringContaining("nombre del ejercicio 1") });
     expect(buildPayload([ex("Press", [["10", "abc"]])])).toMatchObject({ ok: false, error: expect.stringContaining("Kilos no válidos") });
     expect(buildPayload([ex("Press", [["0", "20"]])])).toMatchObject({ ok: false, error: expect.stringContaining("Repeticiones no válidas") });

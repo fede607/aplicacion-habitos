@@ -45,7 +45,7 @@ export function buildPayload(exercises: ExerciseDraft[]): { ok: true; exercises:
       const weightKg = parseWeight(s.weight);
       if (reps === null && weightKg === null) continue; // fila vacía
       const label = name ? `«${name}»` : `el ejercicio ${i + 1}`;
-      if (reps === null) return { ok: false, error: `Falta las repeticiones de la serie ${j + 1} de ${label}.` };
+      if (reps === null) return { ok: false, error: `Faltan las repeticiones de la serie ${j + 1} de ${label}.` };
       if (Number.isNaN(reps)) return { ok: false, error: `Repeticiones no válidas en la serie ${j + 1} de ${label} (de 1 a 999).` };
       if (weightKg !== null && Number.isNaN(weightKg)) return { ok: false, error: `Kilos no válidos en la serie ${j + 1} de ${label} (ej. 42,5).` };
       sets.push({ reps, weightKg });
