@@ -32,13 +32,13 @@ export function ReviewsManager({ reviews }: { reviews: StaffReview[] }) {
             {r.approved ? <Badge tone="primary">En la web</Badge> : null}
             {!r.allowPublic ? <Badge>Privada</Badge> : null}
           </div>
-          {r.body ? <p className="text-sm">{r.body}</p> : <p className="text-sm text-muted">(sin texto)</p>}
+          {r.body ? <p className="text-sm">{r.body}</p> : <p className="text-sm text-muted">(sin mensaje)</p>}
           {r.allowPublic && r.rating >= 4 ? (
             <Button size="sm" variant={r.approved ? "outline" : "primary"} disabled={pending} onClick={() => set(r.id, !r.approved)} className="justify-self-start">
-              {r.approved ? "Quitar de la web" : "Publicar en la web"}
+              {r.approved ? "Quitar de la web" : "Publicar estrellas (anónimas)"}
             </Button>
           ) : (
-            <p className="text-xs text-muted">{r.allowPublic ? "Sólo se publican opiniones de 4-5 estrellas." : "No ha dado permiso para publicarla."}</p>
+            <p className="text-xs text-muted">{r.allowPublic ? "Sólo se muestran valoraciones de 4-5 estrellas, anónimas y sin mensaje." : "No ha dado permiso para publicarla."}</p>
           )}
         </li>
       ))}

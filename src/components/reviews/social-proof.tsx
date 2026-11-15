@@ -43,46 +43,22 @@ export function StatsStrip({ stats, className }: { stats: PublicStats | null; cl
   );
 }
 
+/**
+ * Valoraciones públicas ANÓNIMAS: sólo estrellas. Sin nombre, sin avatar y sin mensaje
+ * (el texto de la opinión lo lee únicamente el equipo y nunca se publica).
+ */
 export function ReviewCards({ reviews, limit = 6, className }: { reviews: PublicReview[]; limit?: number; className?: string }) {
-  const withText = reviews.filter((r) => r.body.trim()).slice(0, limit);
-  const starsOnly = reviews.filter((r) => !r.body.trim()).slice(0, Math.max(limit, 12));
-  if (!withText.length && !starsOnly.length) return null;
+  const shown = reviews.slice(0, Math.max(limit, 6));
+  if (!shown.length) return null;
   return (
-    <div className="grid gap-3">
-      {withText.length ? (
-        <ul className={cn("grid gap-3 sm:grid-cols-2", className)}>
-          {withText.map((r) => (
-            <li key={`${r.name}-${r.created_at}`} className="grid gap-2 rounded-3xl border border-border bg-surface/80 p-4 shadow-card backdrop-blur">
-              <Stars value={r.rating} />
-              <p className="text-sm text-pretty">“{r.body}”</p>
-              <p className="flex items-center gap-2 text-xs font-semibold">
-                <Avatar r={r} />
-                {r.name} <span className="font-normal text-muted">· usuario de Year Arc</span>
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {starsOnly.length ? (
-        <ul className="flex flex-wrap justify-center gap-2" aria-label="Valoraciones con estrellas">
-          {starsOnly.map((r) => (
-            <li key={`${r.name}-${r.created_at}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1.5 text-xs font-semibold shadow-card backdrop-blur">
-              <Avatar r={r} />
-              {r.name}
-              <Stars value={r.rating} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
-function Avatar({ r }: { r: PublicReview }) {
-  return (
-    <span className="grid size-6 place-items-center rounded-full text-[13px]" style={{ backgroundColor: r.avatar_color }} aria-hidden="true">
-      {r.avatar_emoji ?? r.name.slice(0, 1).toUpperCase()}
-    </span>
+    <ul className={cn("flex flex-wrap justify-center gap-2", className)} aria-label="Valoraciones anónimas de usuarios">
+      {shown.map((r, i) => (
+        <li key={i} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1.5 text-xs font-semibold shadow-card backdrop-blur">
+          <Stars value={r.rating} />
+          <span className="font-normal text-muted">Usuario de Year Arc</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

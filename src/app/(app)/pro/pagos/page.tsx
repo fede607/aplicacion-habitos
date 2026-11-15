@@ -48,7 +48,7 @@ export default async function StaffPaymentsPage() {
     allowPublic: r.allow_public,
     approved: r.approved,
   }));
-  const pendingReviews = reviews.filter((r) => !r.approved && r.allowPublic && r.rating >= 4 && r.body.trim()).length;
+  const pendingReviews = reviews.filter((r) => !r.approved && r.allowPublic && r.rating >= 4).length;
   const m = metricsRows?.[0];
   const members: ProMember[] = (data ?? []).map((r) => ({
     userId: r.user_id,

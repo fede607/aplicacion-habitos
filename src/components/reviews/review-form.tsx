@@ -58,8 +58,8 @@ export function ReviewForm({ initial, onDone }: { initial?: ReviewValues | null;
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={allowPublic} onChange={(e) => setAllowPublic(e.target.checked)} className="mt-0.5 size-4 accent-[var(--primary)]" />
         <span>
-          Se puede publicar en la web con mi nombre (sólo el nombre de pila) y mi avatar.
-          <span className="block text-xs text-muted">{body.length}/280 · Puedes cambiarlo cuando quieras en Perfil.</span>
+          Se puede mostrar mi valoración en la web, de forma anónima (sólo las estrellas, sin nombre ni mensaje).
+          <span className="block text-xs text-muted">{body.length}/280 · Tu mensaje sólo lo lee el equipo de Year Arc y nunca se publica. Puedes cambiarlo cuando quieras en Perfil.</span>
         </span>
       </label>
       <Button type="submit" disabled={pending}>

@@ -32,7 +32,7 @@ export default async function ReviewsPage() {
               <span className="text-muted">de 5 · {stats!.ratings} valoraciones</span>
             </p>
           ) : null}
-          <p className="text-sm text-muted">Opiniones reales de usuarios, publicadas con su permiso.</p>
+          <p className="text-sm text-muted">Valoraciones reales de usuarios, anónimas y mostradas con su permiso.</p>
         </header>
         {reviews.length ? (
           <ReviewCards reviews={reviews} limit={50} className="lg:grid-cols-3" />
