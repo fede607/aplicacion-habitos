@@ -236,3 +236,24 @@ export const trainingProfileSchema = z
     path: ["preferredDays"],
     message: "Elige tantos días como entrenos por semana (o ninguno).",
   });
+
+/** Series de un entreno: lo que llega del editor (las posiciones y números de serie los calcula el servidor). */
+export const workoutSetsSchema = z.object({
+  workoutId: uuidSchema,
+  exercises: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, "Pon el nombre del ejercicio.").max(60, "El nombre del ejercicio es demasiado largo (máximo 60 letras)."),
+        sets: z
+          .array(
+            z.object({
+              reps: z.number().int("Las repeticiones son un número entero.").min(1, "Mínimo 1 repetición.").max(999, "Máximo 999 repeticiones."),
+              weightKg: z.number().min(0, "Los kilos no pueden ser negativos.").max(999, "Máximo 999 kg.").nullable(),
+            }),
+          )
+          .min(1)
+          .max(30, "Demasiadas series en un ejercicio (máximo 30)."),
+      }),
+    )
+    .max(30, "Demasiados ejercicios (máximo 30)."),
+});

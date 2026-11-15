@@ -270,6 +270,19 @@ export type WorkoutRow = {
   next_goal: string;
 } & Timestamps;
 
+/** Una serie de un entreno (reps y, si se quiere, kilos). Privada de cada persona. */
+export type WorkoutSetRow = {
+  id: string;
+  workout_id: string;
+  user_id: string;
+  exercise: string;
+  exercise_pos: number;
+  set_no: number;
+  reps: number;
+  weight_kg: number | null;
+  created_at: string;
+};
+
 export type AchievementRow = {
   code: string;
   name: string;
@@ -324,6 +337,7 @@ export type Database = {
       push_subscriptions: Table<PushSubscriptionRow>;
       daily_entries: Table<DailyEntryRow>;
       workouts: Table<WorkoutRow>;
+      workout_sets: Table<WorkoutSetRow>;
       achievements: Table<AchievementRow>;
       user_achievements: Table<UserAchievementRow>;
       personal_challenges: Table<PersonalChallengeRow>;

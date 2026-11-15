@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           <b>Cuenta:</b> email, nombre, nombre de usuario, contraseña y clave de recuperación (ambas cifradas, nunca las vemos) y zona horaria. Para crear y proteger tu cuenta.
         </li>
         <li>
-          <b>Uso de la app:</b> tus hábitos, lo que marcas cada día, notas, entrenamientos y grupos. Para darte el servicio (racha, gráficos,
+          <b>Uso de la app:</b> tus hábitos, lo que marcas cada día, notas, entrenamientos (con sus series, repeticiones y kilos) y grupos. Para darte el servicio (racha, gráficos,
           estadísticas).
         </li>
         <li>

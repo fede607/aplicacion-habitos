@@ -33,10 +33,11 @@ export async function GET() {
   const { supabase, userId, groups, email, profile, settings } = session;
 
   try {
-    const [logs, workouts, notes, habitsRes, trainingRes, reviewsRes] = await Promise.all([
+    const [logs, workouts, notes, sets, habitsRes, trainingRes, reviewsRes] = await Promise.all([
       all((f, t) => supabase.from("habit_logs").select("habit_id, group_id, log_date, status").eq("user_id", userId).order("log_date").range(f, t)),
-      all((f, t) => supabase.from("workouts").select("workout_date, type, duration_min, intensity, feeling, exercises, notes").eq("user_id", userId).order("workout_date").range(f, t)),
+      all((f, t) => supabase.from("workouts").select("id, workout_date, type, duration_min, intensity, feeling, exercises, notes").eq("user_id", userId).order("workout_date").range(f, t)),
       all((f, t) => supabase.from("daily_entries").select("entry_date, did_today, improve_tomorrow").eq("user_id", userId).order("entry_date").range(f, t)),
+      all((f, t) => supabase.from("workout_sets").select("workout_id, exercise, exercise_pos, set_no, reps, weight_kg").eq("user_id", userId).order("workout_id").order("exercise_pos").order("set_no").range(f, t)),
       supabase.from("habits").select("id, name").in("group_id", groups.map((g) => g.id)),
       supabase.from("training_profiles").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("reviews").select("rating, body, created_at").eq("user_id", userId),
@@ -74,6 +75,10 @@ export async function GET() {
     for (const w of workouts) {
       const detail = [w.exercises, w.notes].filter(Boolean).join(" · ");
       rows.push(["entreno", w.workout_date, "", WORKOUT_LABELS[w.type] ?? w.type, `${w.duration_min} min`, `intensidad ${w.intensity ?? "—"} · sensación ${w.feeling ?? "—"}${detail ? ` · ${detail}` : ""}`]);
+    }
+    const workoutDate = new Map(workouts.map((w) => [w.id, w.workout_date]));
+    for (const s of sets) {
+      rows.push(["serie", workoutDate.get(s.workout_id) ?? "", "", s.exercise, `serie ${s.set_no}`, `${s.reps} reps${s.weight_kg === null ? "" : ` · ${s.weight_kg} kg`}`]);
     }
     for (const n of notes) {
       if (!n.did_today && !n.improve_tomorrow) continue;

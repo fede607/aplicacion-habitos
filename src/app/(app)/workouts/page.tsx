@@ -9,6 +9,7 @@ import { WORKOUT_EMOJI, WORKOUT_LABELS } from "@/lib/labels";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
+import { summarizeRows } from "@/lib/workout-sets";
 
 export const metadata: Metadata = { title: "Entrenamientos" };
 
@@ -24,6 +25,14 @@ export default async function WorkoutsPage({ searchParams }: PageProps<"/workout
     getWorkoutTotals(supabase, userId, startOfMonth(today), today),
     getWorkoutTotals(supabase, userId),
   ]);
+
+  // Resumen de series de los entrenos que se ven en esta página (sólo los que tienen series anotadas).
+  const { data: setRows } = items.length
+    ? await supabase.from("workout_sets").select("workout_id, exercise, reps, weight_kg").in("workout_id", items.map((w) => w.id)).eq("user_id", userId)
+    : { data: [] };
+  const setsByWorkout = new Map<string, { exercise: string; reps: number; weight_kg: number | null }[]>();
+  for (const r of setRows ?? []) setsByWorkout.set(r.workout_id, [...(setsByWorkout.get(r.workout_id) ?? []), r]);
+  const fmt = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
 
   return (
     <div className="grid gap-6">
@@ -84,6 +93,17 @@ export default async function WorkoutsPage({ searchParams }: PageProps<"/workout
                     {w.feeling ? <p className="text-muted">Sensación {w.feeling}/10</p> : null}
                   </div>
                 </div>
+                {setsByWorkout.has(w.id)
+                  ? (() => {
+                      const t = summarizeRows(setsByWorkout.get(w.id) ?? []);
+                      return (
+                        <p className="tabular mt-2 text-sm font-medium">
+                          <span aria-hidden="true">🏋️</span> {t.exercises} {t.exercises === 1 ? "ejercicio" : "ejercicios"} · {t.sets} {t.sets === 1 ? "serie" : "series"} · {t.reps} reps
+                          {t.volumeKg ? ` · ${fmt.format(t.volumeKg)} kg` : ""}
+                        </p>
+                      );
+                    })()
+                  : null}
                 {w.notes ? <p className="mt-2 line-clamp-2 text-sm break-words text-muted">{w.notes}</p> : null}
                 {w.next_goal ? <p className="mt-1 text-sm break-words"><span className="font-medium text-primary">Próximo:</span> {w.next_goal}</p> : null}
               </Link>
