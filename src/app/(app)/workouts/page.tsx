@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProLocked } from "@/components/pro/pro-locked";
 import Link from "next/link";
-import { ChevronRight, ClipboardList, Clock, Dumbbell, Plus } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardList, Clock, Dumbbell, Plus } from "lucide-react";
 import { requireProPage } from "@/lib/data/session";
 import { getWorkoutsPage, getWorkoutTotals } from "@/lib/data/queries";
 import { formatLongDate, formatMinutes, startOfMonth } from "@/lib/dates";
@@ -56,6 +56,15 @@ export default async function WorkoutsPage({ searchParams }: PageProps<"/workout
           <span className="block text-sm opacity-90">Rutina, series y calorías según tu físico y objetivo</span>
         </span>
         <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+      </Link>
+
+      <Link href="/workouts/ejercicios" className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card transition-colors hover:bg-surface-2">
+        <BookOpen className="size-6 shrink-0 text-ember" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold">Biblioteca de ejercicios</span>
+          <span className="block text-sm text-muted">Los 3 mejores de cada músculo y cómo hacerlos bien</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
       </Link>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

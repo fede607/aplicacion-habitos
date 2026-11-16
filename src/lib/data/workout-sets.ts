@@ -1,6 +1,7 @@
 import "server-only";
 import type { ServerSupabase } from "@/lib/supabase/server";
-import { exerciseNames, lastTimeByExercise, type HistoryRow } from "@/lib/workout-sets";
+import { catalogExerciseNames } from "@/lib/training/catalog";
+import { exerciseLookupKey, exerciseNames, lastTimeByExercise, type HistoryRow } from "@/lib/workout-sets";
 
 /**
  * Historial de series para el editor: lo que hiciste la última vez en cada ejercicio
@@ -29,5 +30,9 @@ export async function loadSetsContext(
   const lastTime = Object.fromEntries(
     Object.entries(lastTimeByExercise(history, dates, currentWorkoutId ?? "", currentDate)).map(([key, v]) => [key, `Última vez · ${shortDate(v.date)} · ${v.text}`]),
   );
-  return { lastTime, suggestions: exerciseNames(history) };
+  // Autocompletar: primero los ejercicios que ya has hecho; después, los de la biblioteca.
+  const mine = exerciseNames(history);
+  const known = new Set(mine.map(exerciseLookupKey));
+  const suggestions = [...mine, ...catalogExerciseNames().filter((n) => !known.has(exerciseLookupKey(n)))];
+  return { lastTime, suggestions };
 }
