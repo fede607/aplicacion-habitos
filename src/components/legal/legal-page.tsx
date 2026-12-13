@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 
-/** Responsable y contacto. El email se configura con NEXT_PUBLIC_CONTACT_EMAIL. */
-export const LEGAL_OWNER = "Pablo Palomeque";
+/**
+ * Responsable y contacto. Sin datos personales en el código: el titular (persona adulta)
+ * y el email se configuran con NEXT_PUBLIC_LEGAL_OWNER y NEXT_PUBLIC_CONTACT_EMAIL.
+ */
+export const LEGAL_OWNER = process.env.NEXT_PUBLIC_LEGAL_OWNER || "el equipo de Year Arc";
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
 export const LEGAL_UPDATED = "1 de octubre de 2026";
 

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
 
       <h2>1. Responsable</h2>
       <p>
-        {LEGAL_OWNER}, responsable de Year Arc. Contacto para cualquier tema de privacidad: <ContactLine />.
+        Year Arc está gestionada por {LEGAL_OWNER}. Contacto para cualquier tema de privacidad: <ContactLine />.
       </p>
 
       <h2>2. Qué datos tratamos y para qué</h2>
