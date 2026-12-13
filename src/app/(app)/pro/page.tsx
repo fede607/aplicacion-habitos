@@ -75,7 +75,7 @@ export default async function ProPage({ searchParams }: PageProps<"/pro">) {
   // Con PayPal configurado: suscripción automática (sin nada que hacer a mano). Si no, PayPal.me.
   const payBox = !PAYMENTS_OPEN ? (
     <p className="rounded-2xl bg-surface-2 p-4 text-sm text-muted">
-      Pro todavía no se puede comprar: Year Arc está en acceso privado. Cuando abramos la venta te avisaremos antes de cobrar nada.
+      Year Arc es gratis ahora mismo: todo está desbloqueado y no hay nada que pagar. Si algún día cambia, te avisaremos antes de cobrar nada.
     </p>
   ) : paypalOn ? (
     <div className="grid gap-3">
