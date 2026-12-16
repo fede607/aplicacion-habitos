@@ -4,19 +4,19 @@
 
 /*
  * Year Arc — tokens de diseño.
- * Paleta "noche polar": fondos azul-negro, acento hielo y brasas para rachas.
+ * Paleta "brasa": negro cálido, acento naranja y brillo sutil. Oscuro por defecto.
  */
 :root {
-  --background: #f5f7fb;
+  --background: #faf7f4;
   --surface: #ffffff;
-  --surface-2: #eef2f8;
-  --border: #dde4ee;
-  --foreground: #0b1220;
-  --muted: #5a6a82;
-  --primary: #0369a1;
+  --surface-2: #f4eee8;
+  --border: #e8ddd2;
+  --foreground: #16100b;
+  --muted: #6b5f55;
+  --primary: #c2410c;
   --primary-foreground: #ffffff;
-  --primary-soft: #e0f2fe;
-  --ember: #c2410c;
+  --primary-soft: #ffedd5;
+  --ember: #b45309;
   --ember-soft: #ffedd5;
   --success: #047857;
   --success-soft: #d1fae5;
@@ -24,22 +24,22 @@
   --warning-soft: #fef3c7;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
-  --ring: #0284c7;
+  --ring: #ea580c;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px -12px rgb(15 23 42 / 0.12);
   color-scheme: light;
 }
 
 .dark {
-  --background: #060a12;
-  --surface: #0d1420;
-  --surface-2: #131c2c;
-  --border: #1e293b;
-  --foreground: #e6edf7;
-  --muted: #8b9ab3;
-  --primary: #7dd3fc;
-  --primary-foreground: #04121f;
-  --primary-soft: #0c2a3d;
-  --ember: #fb923c;
+  --background: #070605;
+  --surface: #110e0c;
+  --surface-2: #1b1613;
+  --border: #2b221c;
+  --foreground: #f6f0ea;
+  --muted: #a89b8e;
+  --primary: #ff7a1a;
+  --primary-foreground: #1a0a02;
+  --primary-soft: #2e1707;
+  --ember: #ffa24d;
   --ember-soft: #2d1609;
   --success: #34d399;
   --success-soft: #062a1f;
@@ -47,8 +47,8 @@
   --warning-soft: #2a1f05;
   --danger: #f87171;
   --danger-soft: #2c0f0f;
-  --ring: #7dd3fc;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --ring: #ff9a4d;
+  --shadow: 0 1px 0 rgb(255 200 150 / 0.05) inset, 0 18px 40px -20px rgb(255 100 20 / 0.18), 0 12px 32px -16px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
@@ -117,8 +117,8 @@
   }
   .aurora {
     background:
-      radial-gradient(60rem 30rem at 10% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%),
-      radial-gradient(40rem 24rem at 110% 0%, color-mix(in oklab, var(--ember) 10%, transparent), transparent 60%);
+      radial-gradient(60rem 30rem at 10% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%),
+      radial-gradient(40rem 24rem at 110% 0%, color-mix(in oklab, var(--ember) 16%, transparent), transparent 60%);
   }
 }
 

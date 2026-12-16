@@ -17,6 +17,9 @@ import { Stat } from "@/components/ui/stat";
 import { Button } from "@/components/ui/button";
 import { HabitIcon } from "@/components/habits/habit-icon";
 import { RecentDaysChart } from "@/components/stats/recent-days-chart";
+import { LifeRadar } from "@/components/stats/life-radar";
+import { YearGrid } from "@/components/stats/year-grid";
+import { lifeAreaScores } from "@/lib/life-areas";
 
 export const metadata: Metadata = { title: "Panel" };
 
@@ -27,11 +30,13 @@ export default async function DashboardPage() {
   const { supabase, userId, activeGroup, today } = session;
   const weekStart = startOfIsoWeek(today);
 
-  const [stats, workouts, habits, weekLogs, notesRes, rank] = await Promise.all([
+  const areaFrom = addDays(today, -29) < activeGroup.start_date ? activeGroup.start_date : addDays(today, -29);
+  const [stats, workouts, habits, weekLogs, areaLogs, notesRes, rank] = await Promise.all([
     getPersonalStats(session),
     getWorkoutTotals(supabase, userId, activeGroup.start_date <= today ? activeGroup.start_date : undefined, today),
     getActiveHabits(supabase, activeGroup.id, userId),
     getMyLogs(supabase, userId, activeGroup.id, weekStart, today),
+    getMyLogs(supabase, userId, activeGroup.id, areaFrom, today),
     supabase
       .from("daily_entries")
       .select("entry_date, improve_tomorrow")
@@ -52,6 +57,7 @@ export default async function DashboardPage() {
 
   const logIndex = indexLogs(weekLogs);
   const weeklyHabits = habits.filter((h) => h.frequency === "weekly_target");
+  const areas = lifeAreaScores(habits, indexLogs(areaLogs), areaFrom, today);
   const statByDay = new Map(stats.series.map((s) => [s.day, s]));
   const last14 = eachDay(addDays(today, -13), today).map(
     (day) => statByDay.get(day) ?? { day, required: 0, completed: 0, skipped: 0, bonus: 0 },
@@ -59,6 +65,8 @@ export default async function DashboardPage() {
 
   return (
     <div className="grid gap-6">
+     <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
+      <div className="grid gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold tracking-widest text-primary uppercase">{activeGroup.name}</p>
@@ -107,6 +115,30 @@ export default async function DashboardPage() {
           <Stat label="Total del arc" icon={<Target />} tone="success" value={stats.arc.percent === null ? "—" : `${stats.arc.percent}%`} sub={`${stats.arc.activeDays} días activos`} />
         </div>
       </section>
+      </div>
+
+      <Card className="aurora lg:sticky lg:top-4">
+        <CardHeader>
+          <CardTitle className="text-base">Tu rueda</CardTitle>
+          <span className="text-xs text-muted">últimos 30 días</span>
+        </CardHeader>
+        <CardContent>
+          <LifeRadar areas={areas} />
+        </CardContent>
+      </Card>
+     </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Tu año en cuadrados</CardTitle>
+          <Link href="/calendar" className="text-sm font-medium text-primary hover:underline">
+            Calendario
+          </Link>
+        </CardHeader>
+        <CardContent>
+          <YearGrid series={stats.series} start={activeGroup.start_date} end={activeGroup.end_date} today={today} />
+        </CardContent>
+      </Card>
 
       <Link
         href="/rank"
