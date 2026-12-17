@@ -292,6 +292,9 @@ export async function saveHabit(input: z.input<typeof habitSchema>): Promise<Act
     is_optional: h.isOptional,
     weight: h.weight,
     goal: h.goal,
+    tracking_type: h.trackingType,
+    target_value: h.trackingType === "check" ? null : h.targetValue,
+    unit: h.trackingType === "duration" ? "min" : h.trackingType === "count" ? h.unit : "",
     starts_on: h.startsOn,
   };
 

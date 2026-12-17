@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Archive, ArrowDown, ArrowUp, LoaderCircle, Pencil, Plus } from "lucide-react";
 import { archiveHabit, moveHabit, saveHabit, setHabitActive } from "@/app/actions/groups";
-import type { HabitCategory, HabitFrequency, HabitRow } from "@/lib/database.types";
+import type { HabitCategory, HabitFrequency, HabitRow, HabitTrackingType } from "@/lib/database.types";
 import { CATEGORY_LABELS, describeFrequency, FREQUENCY_LABELS } from "@/lib/labels";
-import { HABIT_CATEGORIES, HABIT_FREQUENCIES, HABIT_WEIGHTS } from "@/lib/validation";
+import { HABIT_CATEGORIES, HABIT_FREQUENCIES, HABIT_TRACKING_TYPES, HABIT_WEIGHTS } from "@/lib/validation";
 import { WEEKDAY_LABELS, WEEKDAY_NAMES } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { HABIT_ICONS, HabitIcon } from "@/components/habits/habit-icon";
 import { cn } from "@/lib/utils";
+
+const TRACKING_LABELS: Record<HabitTrackingType, string> = { check: "Hecho / no", duration: "Minutos", count: "Cantidad" };
 
 const WEIGHT_LABELS: Record<(typeof HABIT_WEIGHTS)[number], string> = { 1: "Normal ×1", 1.5: "Exigente ×1,5", 2: "Clave ×2" };
 
@@ -34,6 +36,9 @@ type Draft = {
   isOptional: boolean;
   weight: number;
   goal: string;
+  trackingType: HabitTrackingType;
+  targetValue: string;
+  unit: string;
   startsOn: string;
 };
 
@@ -51,6 +56,9 @@ function toDraft(h: HabitRow | null, today: string): Draft {
     isOptional: h?.is_optional ?? false,
     weight: h ? Number(h.weight) : 1,
     goal: h?.goal ?? "",
+    trackingType: h?.tracking_type ?? "check",
+    targetValue: h?.target_value ? String(h.target_value) : "",
+    unit: h?.tracking_type === "count" ? h.unit : "",
     startsOn: h?.starts_on ?? today,
   };
 }
@@ -163,6 +171,7 @@ function HabitForm({ draft, groupId, personal, onSaved, onCancel }: { draft: Dra
             groupId,
             personal,
             weeklyTarget: form.frequency === "weekly_target" ? Number(form.weeklyTarget) : null,
+            targetValue: form.trackingType === "check" ? null : Number(form.targetValue.replace(",", ".")),
           });
           if (res.ok) {
             toast.success("Hábito guardado ✓");
@@ -194,6 +203,35 @@ function HabitForm({ draft, groupId, personal, onSaved, onCancel }: { draft: Dra
       <Field label="Descripción" htmlFor="h-description" error={errors.description}>
         <Input id="h-description" value={form.description} maxLength={300} onChange={(e) => set("description", e.target.value)} />
       </Field>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Cómo lo registras</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {HABIT_TRACKING_TYPES.map((t) => (
+            <label key={t} className={cn("cursor-pointer rounded-xl border border-border p-2.5 text-center text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring", form.trackingType === t && "border-primary bg-primary-soft text-primary")}>
+              <input type="radio" name="trackingType" className="sr-only" checked={form.trackingType === t} onChange={() => set("trackingType", t)} />
+              {TRACKING_LABELS[t]}
+            </label>
+          ))}
+        </div>
+        {form.trackingType !== "check" ? (
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={form.trackingType === "duration" ? "Objetivo diario (minutos)" : "Objetivo diario"} htmlFor="h-tvalue" error={errors.targetValue}>
+              <Input id="h-tvalue" inputMode="decimal" value={form.targetValue} placeholder={form.trackingType === "duration" ? "30" : "8"} onChange={(e) => set("targetValue", e.target.value)} />
+            </Field>
+            {form.trackingType === "count" ? (
+              <Field label="Unidad" htmlFor="h-unit" error={errors.unit}>
+                <Input id="h-unit" value={form.unit} maxLength={20} placeholder="vasos, páginas…" onChange={(e) => set("unit", e.target.value)} />
+              </Field>
+            ) : null}
+          </div>
+        ) : null}
+        <p className="text-xs text-muted">
+          {form.trackingType === "check"
+            ? "Lo marcas como hecho o no hecho."
+            : "Anotas cuánto llevas y el hábito se da por hecho al llegar al objetivo. Si cambias el tipo, los días ya guardados conservan su estado."}
+        </p>
+      </fieldset>
 
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Frecuencia</legend>

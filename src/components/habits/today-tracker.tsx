@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleCheck, CloudOff, LoaderCircle, Minus, X } from "lucide-react";
+import { Check, CircleCheck, CloudOff, LoaderCircle, Minus, Plus, X } from "lucide-react";
 import type { HabitLogStatus, HabitRow } from "@/lib/database.types";
 import { describeFrequency } from "@/lib/labels";
 import { isRequiredOn } from "@/lib/stats";
@@ -25,20 +25,25 @@ export type TrackerHabit = Pick<
   | "is_active"
   | "starts_on"
   | "goal"
+  | "tracking_type"
+  | "target_value"
+  | "unit"
 > & { weekDone: number };
 
 export function TodayTracker({
   date,
   habits,
   initialStatuses,
+  initialValues = {},
   editable,
 }: {
   date: string;
   habits: TrackerHabit[];
   initialStatuses: Record<string, Status>;
+  initialValues?: Record<string, number | null>;
   editable: boolean;
 }) {
-  const { statuses, saveStates, update, pendingCount } = useHabitSync(date, initialStatuses);
+  const { statuses, values, saveStates, update, updateValue, pendingCount } = useHabitSync(date, initialStatuses, initialValues);
 
   const required = habits.filter((h) => isRequiredOn(h, date));
   const weekly = habits.filter((h) => h.frequency === "weekly_target");
@@ -56,6 +61,8 @@ export function TodayTracker({
     saveState: saveStates[h.id] ?? "idle",
     editable,
     onChange: (s: Status) => update(h.id, s),
+    value: values[h.id] ?? null,
+    onValue: (v: number | null) => updateValue(h.id, v, derivedStatus(h, v)),
   });
 
   return (
@@ -160,6 +167,16 @@ function HabitSection({
   );
 }
 
+/** Estado que el servidor derivará de un valor: hecho al llegar al objetivo; si no, «no hecho aún». */
+function derivedStatus(h: Pick<TrackerHabit, "target_value">, value: number | null): Status {
+  if (value === null) return null;
+  return h.target_value !== null && value >= Number(h.target_value) ? "done" : "missed";
+}
+
+function fmtNum(n: number): string {
+  return n.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+
 const SAVE_LABEL: Record<SaveState, string> = {
   idle: "",
   saving: "Guardando…",
@@ -174,6 +191,8 @@ function HabitCard({
   saveState,
   editable,
   onChange,
+  value,
+  onValue,
 }: {
   habit: TrackerHabit;
   date: string;
@@ -181,7 +200,13 @@ function HabitCard({
   saveState: SaveState;
   editable: boolean;
   onChange: (status: Status) => void;
+  value: number | null;
+  onValue: (value: number | null) => void;
 }) {
+  const numeric = habit.tracking_type !== "check" && habit.target_value !== null;
+  const target = numeric ? Number(habit.target_value) : 0;
+  const unitLabel = habit.tracking_type === "duration" ? "min" : habit.unit;
+  const step = habit.tracking_type === "duration" ? 5 : target >= 100 ? 10 : 1;
   const done = status === "done";
   const weeklyDone = habit.frequency === "weekly_target" ? habit.weekDone + (done ? 1 : 0) : null;
 
@@ -210,14 +235,65 @@ function HabitCard({
             </span>
           ) : null}
         </p>
+        {numeric ? (
+          <div className="mt-2.5 grid gap-1.5">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={!editable || status === "skipped"}
+                onClick={() => onValue(Math.max(0, (value ?? 0) - step))}
+                aria-label={`Restar ${step} ${unitLabel} a ${habit.name}`}
+                className="grid size-9 place-items-center rounded-xl border border-border bg-surface-2 transition-colors hover:border-primary active:scale-95 disabled:opacity-50"
+              >
+                <Minus className="size-4" aria-hidden="true" />
+              </button>
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="any"
+                disabled={!editable || status === "skipped"}
+                value={value ?? ""}
+                placeholder="0"
+                aria-label={`${habit.name}: ${unitLabel} de hoy`}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === "") return onValue(null);
+                  const n = Number(raw);
+                  if (Number.isFinite(n) && n >= 0 && n <= 100000) onValue(Math.round(n * 100) / 100);
+                }}
+                className="tabular h-9 w-20 rounded-xl border border-border bg-surface px-2 text-center text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <button
+                type="button"
+                disabled={!editable || status === "skipped"}
+                onClick={() => onValue(Math.min(100000, (value ?? 0) + step))}
+                aria-label={`Sumar ${step} ${unitLabel} a ${habit.name}`}
+                className="grid size-9 place-items-center rounded-xl border border-border bg-surface-2 transition-colors hover:border-primary active:scale-95 disabled:opacity-50"
+              >
+                <Plus className="size-4" aria-hidden="true" />
+              </button>
+              <span className="tabular text-xs text-muted">
+                / {fmtNum(target)} {unitLabel}
+              </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.min(value ?? 0, target)} aria-label={`Progreso de ${habit.name}`}>
+              <div className={cn("h-full rounded-full transition-[width] duration-300", done ? "bg-success" : "bg-primary")} style={{ width: `${Math.min(100, ((value ?? 0) / target) * 100)}%` }} />
+            </div>
+          </div>
+        ) : null}
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <StatusChip
             label="No hecho"
             icon={<X />}
-            active={status === "missed"}
+            active={status === "missed" && (!numeric || (value ?? 0) === 0)}
             disabled={!editable}
             tone="danger"
-            onClick={() => onChange(status === "missed" ? null : "missed")}
+            onClick={() => {
+              const active = status === "missed" && (!numeric || (value ?? 0) === 0);
+              if (numeric) onValue(active ? null : 0);
+              else onChange(active ? null : "missed");
+            }}
           />
           <StatusChip
             label="No aplica"
@@ -245,7 +321,7 @@ function HabitCard({
 
       <button
         type="button"
-        onClick={() => onChange(done ? null : "done")}
+        onClick={() => (numeric ? onValue(done ? null : target) : onChange(done ? null : "done"))}
         disabled={!editable}
         aria-pressed={done}
         aria-label={done ? `Desmarcar ${habit.name}` : `Marcar ${habit.name} como completado`}

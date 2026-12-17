@@ -57,9 +57,13 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const askReview = isToday && weekOld && !myReview;
 
   const statuses: Record<string, HabitLogStatus | null> = {};
+  const values: Record<string, number | null> = {};
   const weekDone: Record<string, number> = {};
   for (const log of logs) {
-    if (log.log_date === date) statuses[log.habit_id] = log.status;
+    if (log.log_date === date) {
+      statuses[log.habit_id] = log.status;
+      values[log.habit_id] = log.value === null ? null : Number(log.value);
+    }
     else if (log.status === "done") weekDone[log.habit_id] = (weekDone[log.habit_id] ?? 0) + 1;
   }
   const trackerHabits: TrackerHabit[] = habits.filter((h) => h.starts_on <= date).map((h) => ({ ...h, weekDone: weekDone[h.id] ?? 0 }));
@@ -108,7 +112,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           }
         />
       ) : (
-        <TodayTracker key={date} date={date} habits={trackerHabits} initialStatuses={statuses} editable />
+        <TodayTracker key={date} date={date} habits={trackerHabits} initialStatuses={statuses} initialValues={values} editable />
       )}
 
       <PushToggle variant="card" />

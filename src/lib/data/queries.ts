@@ -37,10 +37,10 @@ export async function getMyLogs(
   groupId: string,
   from: IsoDate,
   to: IsoDate,
-): Promise<Pick<HabitLogRow, "habit_id" | "log_date" | "status">[]> {
+): Promise<Pick<HabitLogRow, "habit_id" | "log_date" | "status" | "value">[]> {
   const { data, error } = await supabase
     .from("habit_logs")
-    .select("habit_id, log_date, status")
+    .select("habit_id, log_date, status, value")
     .eq("user_id", userId)
     .eq("group_id", groupId)
     .gte("log_date", from)

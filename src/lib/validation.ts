@@ -48,6 +48,14 @@ export const resetPasswordSchema = z.object({ password: passwordSchema, confirm:
   path: ["confirm"],
 });
 
+export const HABIT_TRACKING_TYPES = ["check", "duration", "count"] as const;
+
+export const habitProgressSchema = z.object({
+  habitId: uuidSchema,
+  date: isoDateSchema,
+  value: z.number().min(0).max(100000).nullable(),
+});
+
 export const habitStatusSchema = z.object({
   habitId: uuidSchema,
   date: isoDateSchema,
@@ -129,6 +137,9 @@ export const habitSchema = z
       .refine((v) => HABIT_WEIGHTS.includes(v as (typeof HABIT_WEIGHTS)[number]), "Peso no válido")
       .default(1),
     goal: trimmed(100),
+    trackingType: z.enum(HABIT_TRACKING_TYPES).default("check"),
+    targetValue: z.coerce.number().positive("Indica un objetivo mayor que 0").max(100000, "Demasiado grande").nullable().default(null),
+    unit: trimmed(20).default(""),
     startsOn: isoDateSchema,
     /** Hábito personal (sólo tuyo) en vez de común del grupo. */
     personal: z.boolean().default(false),
@@ -140,6 +151,12 @@ export const habitSchema = z
         message: "Elige al menos un día",
         path: ["weekdays"],
       });
+    }
+    if (v.trackingType !== "check" && !v.targetValue) {
+      ctx.addIssue({ code: "custom", message: "Indica el objetivo", path: ["targetValue"] });
+    }
+    if (v.trackingType === "count" && !v.unit) {
+      ctx.addIssue({ code: "custom", message: "Indica la unidad (vasos, páginas…)", path: ["unit"] });
     }
     if (v.frequency === "weekly_target" && !v.weeklyTarget) {
       ctx.addIssue({

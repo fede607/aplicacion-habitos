@@ -8,6 +8,7 @@ export type GroupRole = "admin" | "member";
 export type HabitCategory = "physical" | "mental" | "productivity" | "health" | "other";
 export type HabitFrequency = "daily" | "weekdays" | "weekly_target";
 export type HabitLogStatus = "done" | "missed" | "skipped";
+export type HabitTrackingType = "check" | "duration" | "count";
 export type WorkoutType = "gym" | "boxing" | "cardio" | "mobility" | "other";
 export type NotificationKind = "daily_reminder" | "weekly_summary";
 
@@ -109,6 +110,11 @@ export type HabitRow = {
   is_active: boolean;
   starts_on: string;
   weight: number;
+  /** check = hecho/no hecho; duration = minutos; count = cantidad (unidad libre). */
+  tracking_type: HabitTrackingType;
+  /** Objetivo diario para duration/count; null en check. */
+  target_value: number | null;
+  unit: string;
   created_by: string | null;
   archived_at: string | null;
   /** Dueño del hábito personal; null = hábito común del grupo. */
@@ -161,6 +167,8 @@ export type HabitLogRow = {
   group_id: string;
   log_date: string;
   status: HabitLogStatus;
+  /** Progreso numérico (minutos o cantidad); null en hábitos de tipo check. */
+  value: number | null;
 } & Timestamps;
 
 export type ActivityKind = "day_complete" | "achievement" | "rank_up" | "duel_accepted" | "joined";
@@ -396,6 +404,7 @@ export type Database = {
         Returns: undefined;
       };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
+      set_habit_progress: { Args: { p_habit_id: string; p_date: string; p_value: number | null }; Returns: HabitLogRow | null };
       set_habit_status: {
         Args: {
           p_habit_id: string;

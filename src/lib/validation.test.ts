@@ -93,6 +93,18 @@ describe("habitSchema", () => {
     expect(habitSchema.safeParse(base).success).toBe(true);
     expect(habitSchema.safeParse({ ...base, weekdays: [] }).success).toBe(false);
   });
+  it("hábitos de minutos/cantidad exigen objetivo, y cantidad exige unidad", () => {
+    expect(habitSchema.safeParse({ ...base, trackingType: "duration", targetValue: null }).success).toBe(false);
+    expect(habitSchema.safeParse({ ...base, trackingType: "duration", targetValue: 30 }).success).toBe(true);
+    expect(habitSchema.safeParse({ ...base, trackingType: "count", targetValue: 8, unit: "" }).success).toBe(false);
+    expect(habitSchema.safeParse({ ...base, trackingType: "count", targetValue: 8, unit: "vasos" }).success).toBe(true);
+    expect(habitSchema.safeParse({ ...base, trackingType: "duration", targetValue: 0 }).success).toBe(false);
+    expect(habitSchema.safeParse({ ...base, trackingType: "other" }).success).toBe(false);
+  });
+  it("sin tipo indicado sigue siendo hecho / no hecho (retrocompatible)", () => {
+    const r = habitSchema.safeParse(base);
+    expect(r.success && r.data.trackingType).toBe("check");
+  });
   it("objetivo semanal requiere objetivo", () => {
     expect(habitSchema.safeParse({ ...base, frequency: "weekly_target", weeklyTarget: null }).success).toBe(false);
     expect(habitSchema.safeParse({ ...base, frequency: "weekly_target", weeklyTarget: 3 }).success).toBe(true);

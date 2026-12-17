@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { fail, type ActionResult } from "@/lib/errors";
-import { dailyEntrySchema, fieldErrors, habitStatusSchema, uuidSchema, workoutSchema } from "@/lib/validation";
+import { dailyEntrySchema, fieldErrors, habitProgressSchema, habitStatusSchema, uuidSchema, workoutSchema } from "@/lib/validation";
 import type { HabitLogStatus, WorkoutRow } from "@/lib/database.types";
 import { authed, NOT_AUTHENTICATED } from "./_helpers";
 
@@ -24,6 +24,26 @@ export async function setHabitStatus(input: {
   });
   if (error) return fail(error, "setHabitStatus");
   return { ok: true, data: { status: parsed.data.status } };
+}
+
+/** Guarda (o borra, con value=null) el progreso numérico de un hábito; el estado lo deriva la BD. */
+export async function setHabitProgress(input: {
+  habitId: string;
+  date: string;
+  value: number | null;
+}): Promise<ActionResult<{ status: HabitLogStatus | null; value: number | null }>> {
+  const parsed = habitProgressSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Datos no válidos." };
+  const { supabase, userId } = await authed();
+  if (!userId) return NOT_AUTHENTICATED;
+
+  const { data, error } = await supabase.rpc("set_habit_progress", {
+    p_habit_id: parsed.data.habitId,
+    p_date: parsed.data.date,
+    p_value: parsed.data.value,
+  });
+  if (error) return fail(error, "setHabitProgress");
+  return { ok: true, data: { status: data?.status ?? null, value: data?.value ?? null } };
 }
 
 /**
