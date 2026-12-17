@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, Dumbbell, NotebookPen, Plus } from "lucide-react";
 import { hasFullAccess, requireGroup } from "@/lib/data/session";
 import { loadTrainingProfile, planFromRow, todaysSession } from "@/lib/training/user-plan";
-import { getActiveHabits, getMyLogs, indexLogs } from "@/lib/data/queries";
+import { getActiveHabits, getMyLogs } from "@/lib/data/queries";
 import { addDays, diffDays, formatLongDate, isIsoDate, startOfIsoWeek } from "@/lib/dates";
 import { WORKOUT_EMOJI, WORKOUT_LABELS } from "@/lib/labels";
 import { isRequiredOn } from "@/lib/stats";
@@ -21,10 +21,6 @@ import { YearLineCard } from "@/components/year/year-line";
 import { ReviewPrompt } from "@/components/reviews/review-prompt";
 import { RecoveryCard } from "@/components/recovery/recovery-card";
 import { PushToggle } from "@/components/pwa/push-toggle";
-import { LifeRadar } from "@/components/stats/life-radar";
-import { YearGrid } from "@/components/stats/year-grid";
-import { lifeAreaScores } from "@/lib/life-areas";
-import { getPersonalStats } from "@/lib/data/personal-stats";
 
 export const metadata: Metadata = { title: "Hoy" };
 
@@ -53,12 +49,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const planToday = trainingRow ? todaysSession(planFromRow(trainingRow, today), today) : null;
 
   const { data: hasRecovery } = isToday ? await supabase.rpc("has_recovery_code") : { data: true };
-  const showViz = isToday && habits.length > 0;
-  const areaFrom = addDays(today, -29) < activeGroup.start_date ? activeGroup.start_date : addDays(today, -29);
-  const [yearLine, personal, areaLogs] = showViz
-    ? await Promise.all([getYearLine(supabase, activeGroup.id, userId, today), getPersonalStats(session), getMyLogs(supabase, userId, activeGroup.id, areaFrom, today)])
-    : [null, null, []];
-  const areas = personal ? lifeAreaScores(habits, indexLogs(areaLogs), areaFrom, today) : [];
+  const yearLine = isToday && habits.length > 0 ? await getYearLine(supabase, activeGroup.id, userId, today) : null;
 
   // Pedir opinión tras una semana de uso, en un buen momento (día completado) y sólo una vez.
   const weekOld = profile.created_at.slice(0, 10) <= addDays(today, -7);
@@ -81,8 +72,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
 
   return (
     <div className="grid gap-6">
-     <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
-      <div className="grid gap-6">
       <PasswordUpdatedToast show={params.password === "updated"} />
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -121,40 +110,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       ) : (
         <TodayTracker key={date} date={date} habits={trackerHabits} initialStatuses={statuses} editable />
       )}
-      </div>
-
-      {personal ? (
-        <Card className="aurora lg:sticky lg:top-4">
-          <CardHeader>
-            <CardTitle className="text-base">Tu rueda</CardTitle>
-            <span className="text-xs text-muted">últimos 30 días</span>
-          </CardHeader>
-          <CardContent>
-            <LifeRadar areas={areas} />
-          </CardContent>
-        </Card>
-      ) : null}
-     </div>
 
       <PushToggle variant="card" />
 
       {hasRecovery === false ? <RecoveryCard hasCode={false} banner /> : null}
 
       {askReview && trackerHabits.length > 0 && pendingRequired === 0 ? <ReviewPrompt /> : null}
-
-      {personal ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Tu año en cuadrados</CardTitle>
-            <Link href="/calendar" className="text-sm font-medium text-primary hover:underline">
-              Calendario
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <YearGrid series={personal.series} start={activeGroup.start_date} end={activeGroup.end_date} today={today} />
-          </CardContent>
-        </Card>
-      ) : null}
 
       {yearLine ? <YearLineCard data={yearLine} /> : null}
 
