@@ -17,10 +17,13 @@ import { cn } from "@/lib/utils";
 import { ShareStreakButton } from "@/components/social/share-streak-button";
 import { compareMonths, habitTrends, weekdayPattern } from "@/lib/analytics";
 import { WEEKDAY_NAMES } from "@/lib/dates";
+import { analyzePeriod, numericTotals, parsePeriod, periodRange, previousRange } from "@/lib/period-analytics";
+import { PeriodCard } from "@/components/stats/period-card";
 
 export const metadata: Metadata = { title: "Progreso" };
 
-export default async function ProgressPage() {
+export default async function ProgressPage({ searchParams }: PageProps<"/progress">) {
+  const period = parsePeriod((await searchParams).periodo);
   const gate = await requireProPage();
   if (!gate) return <ProLocked feature="progress" />;
   const session = gate;
@@ -61,6 +64,15 @@ export default async function ProgressPage() {
   const worstDay = withData.length ? withData.reduce((a, b) => ((b.percent ?? 0) < (a.percent ?? 0) ? b : a)) : null;
   const trends = habitTrends(habits, logIndex, today);
 
+  // Periodo elegido: sólo días con registros cuentan para el %; los demás se muestran aparte.
+  const range = periodRange(period, today, activeGroup.start_date);
+  const prevRange = previousRange(range.from, range.to);
+  const hasPrev = prevRange.from >= activeGroup.start_date;
+  const loggedDays = new Set(logs.map((l) => l.log_date));
+  const periodSummary = analyzePeriod(stats.series, loggedDays, range.from, range.to, today, activeGroup.streak_threshold);
+  const prevSummary = hasPrev ? analyzePeriod(stats.series, loggedDays, prevRange.from, prevRange.to, today, activeGroup.streak_threshold) : null;
+  const numeric = numericTotals(habits, logs, range, prevRange);
+
   return (
     <div className="grid gap-6">
       <NewAchievementsToast codes={newlyUnlocked} names={Object.fromEntries(achievements.map((a) => [a.code, `${a.emoji} ${a.name}`]))} />
@@ -71,6 +83,8 @@ export default async function ProgressPage() {
         </div>
         <ShareStreakButton />
       </header>
+
+      <PeriodCard period={period} summary={periodSummary} previous={prevSummary} numeric={numeric} />
 
       <Card className="aurora">
         <CardHeader>
