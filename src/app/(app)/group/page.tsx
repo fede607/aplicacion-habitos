@@ -17,6 +17,7 @@ import { getSiteUrl } from "@/lib/env";
 import { getGroupFeed } from "@/lib/data/social";
 import { ActivityFeed } from "@/components/social/activity-feed";
 import { cn } from "@/lib/utils";
+import { topImprovers, weekTrend } from "@/lib/group-trend";
 
 export const metadata: Metadata = { title: "Grupo" };
 
@@ -131,6 +132,11 @@ export default async function GroupPage({ searchParams }: PageProps<"/group">) {
   const collectiveDone = sharing.reduce((a, m) => a + m.weekDone, 0);
   const collectiveRequired = sharing.reduce((a, m) => a + m.weekRequired, 0);
   const collectivePct = collectiveRequired ? Math.round((collectiveDone / collectiveRequired) * 100) : 0;
+  // Tendencia colectiva y «quién mejora más» (contra su propia semana anterior; sólo quien sale en la comparación).
+  const collectiveTrend = weekTrend([...seriesByUser.values()].flat(), weekStart, today);
+  const improvers = topImprovers(
+    members.filter((m) => m.inComparison && m.sharesHabits).map((m) => ({ userId: m.userId, trend: weekTrend(seriesByUser.get(m.userId) ?? [], weekStart, today) })),
+  );
   const activeToday = members.filter((m) => m.loggedToday).length;
 
   const ordered = compare
@@ -183,6 +189,13 @@ export default async function GroupPage({ searchParams }: PageProps<"/group">) {
             <ProgressBar value={collectivePct} className="mt-3 h-3" tone={collectivePct >= activeGroup.streak_threshold ? "success" : "primary"} label="Progreso colectivo" />
             <p className="mt-2 text-sm text-muted">
               Juntos lleváis un {collectivePct}% esta semana. Cada hábito de cada uno suma para todos.
+              {collectiveTrend.deltaPoints !== null
+                ? collectiveTrend.deltaPoints > 0
+                  ? ` Vais ${collectiveTrend.deltaPoints} puntos por encima del mismo tramo de la semana pasada.`
+                  : collectiveTrend.deltaPoints < 0
+                    ? " La semana pasada a estas alturas ibais algo mejor: no pasa nada, un día bueno lo cambia."
+                    : " Igual que la semana pasada."
+                : ""}
             </p>
           </div>
           <div className="flex gap-6 sm:flex-col sm:gap-2 sm:text-right">
@@ -230,6 +243,23 @@ export default async function GroupPage({ searchParams }: PageProps<"/group">) {
         </div>
         {compare ? (
           <p className="text-xs text-muted">Sólo aparecen quienes han aceptado salir en la comparación. Es para motivar, no para juzgar.</p>
+        ) : null}
+
+        {compare && improvers.length ? (
+          <Card>
+            <CardContent className="grid gap-1 p-4">
+              <p className="text-sm font-semibold">Quién más mejora esta semana</p>
+              <p className="text-xs text-muted">Cada uno contra su propia semana anterior, no contra los demás.</p>
+              <ul className="mt-1 grid gap-1 text-sm">
+                {improvers.map((i) => (
+                  <li key={i.userId} className="flex justify-between gap-3">
+                    <span className="truncate">{members.find((m) => m.userId === i.userId)?.name ?? "Miembro"}</span>
+                    <b className="tabular shrink-0 text-success">+{i.deltaPoints} pts</b>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
         ) : null}
 
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
