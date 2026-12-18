@@ -291,6 +291,16 @@ export type WorkoutSetRow = {
   created_at: string;
 };
 
+export type RoutineRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  type: WorkoutType;
+  exercises: unknown;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AchievementRow = {
   code: string;
   name: string;
@@ -346,6 +356,7 @@ export type Database = {
       daily_entries: Table<DailyEntryRow>;
       workouts: Table<WorkoutRow>;
       workout_sets: Table<WorkoutSetRow>;
+      routines: Table<RoutineRow>;
       achievements: Table<AchievementRow>;
       user_achievements: Table<UserAchievementRow>;
       personal_challenges: Table<PersonalChallengeRow>;

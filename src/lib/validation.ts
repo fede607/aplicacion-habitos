@@ -274,3 +274,10 @@ export const workoutSetsSchema = z.object({
     )
     .max(30, "Demasiados ejercicios (máximo 30)."),
 });
+
+export const routineSchema = z.object({
+  id: uuidSchema.optional(),
+  name: z.string().trim().min(1, "Ponle un nombre a la rutina").max(40, "Máximo 40 letras"),
+  type: z.enum(WORKOUT_TYPES, "Tipo no válido"),
+  text: z.string().max(4000, "Texto demasiado largo"),
+});

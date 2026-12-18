@@ -33,14 +33,15 @@ export async function GET() {
   const { supabase, userId, groups, email, profile, settings } = session;
 
   try {
-    const [logs, workouts, notes, sets, habitsRes, trainingRes, reviewsRes] = await Promise.all([
-      all((f, t) => supabase.from("habit_logs").select("habit_id, group_id, log_date, status").eq("user_id", userId).order("log_date").range(f, t)),
+    const [logs, workouts, notes, sets, habitsRes, trainingRes, reviewsRes, routinesRes] = await Promise.all([
+      all((f, t) => supabase.from("habit_logs").select("habit_id, group_id, log_date, status, value").eq("user_id", userId).order("log_date").range(f, t)),
       all((f, t) => supabase.from("workouts").select("id, workout_date, type, duration_min, intensity, feeling, exercises, notes").eq("user_id", userId).order("workout_date").range(f, t)),
       all((f, t) => supabase.from("daily_entries").select("entry_date, did_today, improve_tomorrow").eq("user_id", userId).order("entry_date").range(f, t)),
       all((f, t) => supabase.from("workout_sets").select("workout_id, exercise, exercise_pos, set_no, reps, weight_kg").eq("user_id", userId).order("workout_id").order("exercise_pos").order("set_no").range(f, t)),
       supabase.from("habits").select("id, name").in("group_id", groups.map((g) => g.id)),
       supabase.from("training_profiles").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("reviews").select("rating, body, created_at").eq("user_id", userId),
+      supabase.from("routines").select("name, type, exercises, created_at").eq("user_id", userId),
     ]);
     if (habitsRes.error) throw habitsRes.error;
 
@@ -66,11 +67,13 @@ export async function GET() {
     }
     for (const r of reviewsRes.data ?? []) account.push(["opinión", String(r.created_at).slice(0, 10), "", `${r.rating} estrellas`, "", r.body ?? ""]);
 
+    for (const r of routinesRes.data ?? []) account.push(["rutina", String(r.created_at).slice(0, 10), "", r.name, WORKOUT_LABELS[r.type] ?? r.type, JSON.stringify(r.exercises)]);
+
     const habitName = new Map((habitsRes.data ?? []).map((h) => [h.id, h.name]));
     const groupName = new Map(groups.map((g) => [g.id, g.name]));
     const rows: unknown[][] = [];
     for (const l of logs) {
-      rows.push(["hábito", l.log_date, groupName.get(l.group_id) ?? "", habitName.get(l.habit_id) ?? "(hábito eliminado)", STATUS[l.status] ?? l.status, ""]);
+      rows.push(["hábito", l.log_date, groupName.get(l.group_id) ?? "", habitName.get(l.habit_id) ?? "(hábito eliminado)", STATUS[l.status] ?? l.status, l.value === null || l.value === undefined ? "" : `valor ${l.value}`]);
     }
     for (const w of workouts) {
       const detail = [w.exercises, w.notes].filter(Boolean).join(" · ");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProLocked } from "@/components/pro/pro-locked";
 import Link from "next/link";
-import { BookOpen, ChevronRight, ClipboardList, Clock, Dumbbell, Plus } from "lucide-react";
+import { BedDouble, BookOpen, ChevronRight, ClipboardList, Clock, Dumbbell, ListChecks, Plus, TrendingUp } from "lucide-react";
 import { requireProPage } from "@/lib/data/session";
 import { getWorkoutsPage, getWorkoutTotals } from "@/lib/data/queries";
 import { formatLongDate, formatMinutes, startOfMonth } from "@/lib/dates";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
 import { summarizeRows } from "@/lib/workout-sets";
+import { addDays } from "@/lib/dates";
+import { weeklyBalance } from "@/lib/training-balance";
 
 export const metadata: Metadata = { title: "Entrenamientos" };
 
@@ -25,6 +27,10 @@ export default async function WorkoutsPage({ searchParams }: PageProps<"/workout
     getWorkoutTotals(supabase, userId, startOfMonth(today), today),
     getWorkoutTotals(supabase, userId),
   ]);
+
+  // Equilibrio de la semana (sólo describe; sin presión): fechas reales de los últimos 28 días.
+  const { data: recentDates } = await supabase.from("workouts").select("workout_date").eq("user_id", userId).gte("workout_date", addDays(today, -28)).lte("workout_date", today);
+  const balance = weeklyBalance((recentDates ?? []).map((w) => w.workout_date), today);
 
   // Resumen de series de los entrenos que se ven en esta página (sólo los que tienen series anotadas).
   const { data: setRows } = items.length
@@ -66,6 +72,26 @@ export default async function WorkoutsPage({ searchParams }: PageProps<"/workout
         </span>
         <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
       </Link>
+
+      <section aria-label="Descanso y equilibrio" className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card">
+        <BedDouble className="mt-0.5 size-6 shrink-0 text-ember" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold">Descanso y equilibrio</p>
+          <p className="text-sm text-muted">{balance.message}</p>
+          <p className="mt-1 text-xs text-muted">Últimas 4 semanas: {balance.weeks.join(" · ")} sesiones</p>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/workouts/rutinas" className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-4 font-semibold shadow-card transition-colors hover:bg-surface-2">
+          <ListChecks className="size-5 shrink-0 text-ember" aria-hidden="true" />
+          Mis rutinas
+        </Link>
+        <Link href="/workouts/progreso" className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-4 font-semibold shadow-card transition-colors hover:bg-surface-2">
+          <TrendingUp className="size-5 shrink-0 text-ember" aria-hidden="true" />
+          Mi progreso
+        </Link>
+      </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Este mes" icon={<Dumbbell />} tone="ember" value={month.count} />
