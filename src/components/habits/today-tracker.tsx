@@ -237,13 +237,13 @@ function HabitCard({
         </p>
         {numeric ? (
           <div className="mt-2.5 grid gap-1.5">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 disabled={!editable || status === "skipped"}
                 onClick={() => onValue(Math.max(0, (value ?? 0) - step))}
                 aria-label={`Restar ${step} ${unitLabel} a ${habit.name}`}
-                className="grid size-9 place-items-center rounded-xl border border-border bg-surface-2 transition-colors hover:border-primary active:scale-95 disabled:opacity-50"
+                className="grid size-11 place-items-center rounded-xl border border-border bg-surface-2 transition-colors hover:border-primary active:scale-95 disabled:opacity-50"
               >
                 <Minus className="size-4" aria-hidden="true" />
               </button>
@@ -262,14 +262,14 @@ function HabitCard({
                   const n = Number(raw);
                   if (Number.isFinite(n) && n >= 0 && n <= 100000) onValue(Math.round(n * 100) / 100);
                 }}
-                className="tabular h-9 w-20 rounded-xl border border-border bg-surface px-2 text-center text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="tabular h-11 w-20 rounded-xl border [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none border-border bg-surface px-2 text-center text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               />
               <button
                 type="button"
                 disabled={!editable || status === "skipped"}
                 onClick={() => onValue(Math.min(100000, (value ?? 0) + step))}
                 aria-label={`Sumar ${step} ${unitLabel} a ${habit.name}`}
-                className="grid size-9 place-items-center rounded-xl border border-border bg-surface-2 transition-colors hover:border-primary active:scale-95 disabled:opacity-50"
+                className="grid size-11 place-items-center rounded-xl border border-border bg-surface-2 transition-colors hover:border-primary active:scale-95 disabled:opacity-50"
               >
                 <Plus className="size-4" aria-hidden="true" />
               </button>
