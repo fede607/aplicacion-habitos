@@ -9,7 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 export const metadata: Metadata = {
   title: { default: "Year Arc", template: "%s · Year Arc" },
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://winterarc-2026.vercel.app"),
-  description: "Elige tus hábitos, márcalos en un toque y mira cómo sube tu línea de constancia. Gratis, con 1 mes de Pro.",
+  description: "Elige tus hábitos, márcalos en un toque y mira cómo sube tu línea de constancia. Gratis y sin tarjeta.",
   openGraph: {
     type: "website",
     locale: "es_ES",

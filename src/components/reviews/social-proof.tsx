@@ -33,7 +33,7 @@ export function StatsStrip({ stats, className }: { stats: PublicStats | null; cl
   return (
     <dl className={cn("grid gap-3", items.length >= 3 ? "grid-cols-3" : "grid-cols-2", className)}>
       {items.slice(0, items.length >= 3 ? 3 : 2).map((i) => (
-        <div key={i.label} className="rounded-2xl bg-surface/80 p-3 text-center shadow-card backdrop-blur">
+        <div key={i.label} className="rounded-2xl bg-surface/80 p-3 text-center shadow-card">
           <dt className="sr-only">{i.label}</dt>
           <dd className="tabular text-xl font-black sm:text-2xl">{i.value}</dd>
           <dd className="text-[11px] leading-tight text-muted">{i.label}</dd>
@@ -53,7 +53,7 @@ export function ReviewCards({ reviews, limit = 6, className }: { reviews: Public
   return (
     <ul className={cn("flex flex-wrap justify-center gap-2", className)} aria-label="Valoraciones anónimas de usuarios">
       {shown.map((r, i) => (
-        <li key={i} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1.5 text-xs font-semibold shadow-card backdrop-blur">
+        <li key={i} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1.5 text-xs font-semibold shadow-card">
           <Stars value={r.rating} />
           <span className="font-normal text-muted">Usuario de Year Arc</span>
         </li>
@@ -81,7 +81,7 @@ export function RatingSummary({ stats, reviews, className }: { stats: PublicStat
   const hasAvg = stats?.avg_rating !== null && stats?.avg_rating !== undefined && (stats?.ratings ?? 0) >= 3;
   if (!hasAvg && !reviews.length) return null;
   return (
-    <Link href="/opiniones" className={cn("inline-flex flex-wrap items-center gap-2 rounded-full bg-surface/80 px-4 py-2 text-sm shadow-card backdrop-blur hover:bg-surface", className)}>
+    <Link href="/opiniones" className={cn("inline-flex flex-wrap items-center gap-2 rounded-full bg-surface/80 px-4 py-2 text-sm shadow-card hover:bg-surface", className)}>
       <Stars value={hasAvg ? Math.round(Number(stats!.avg_rating)) : 5} />
       {hasAvg ? (
         <span>

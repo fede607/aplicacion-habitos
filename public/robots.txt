@@ -5,3 +5,5 @@ Allow: /terminos
 Allow: /opiniones
 Allow: /opengraph-image
 Disallow: /
+
+Sitemap: https://winterarc-2026.vercel.app/sitemap.xml

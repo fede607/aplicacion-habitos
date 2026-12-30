@@ -147,7 +147,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
                 <Smartphone className="size-4" aria-hidden="true" /> Instalar la app en el móvil
               </Link>
             </div>
-            <p className="mt-3 text-xs text-muted">1 mes de Pro gratis al empezar · sin tarjeta</p>
+            <p className="mt-3 text-xs text-muted">{PAYMENTS_OPEN ? "1 mes de Pro gratis al empezar · sin tarjeta" : "Gratis · sin tarjeta · todo desbloqueado"}</p>
             <RatingSummary stats={stats} reviews={reviews} className="mt-5" />
             <StatsStrip stats={stats} className="mt-8 max-w-md" />
           </div>
@@ -185,7 +185,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
           </h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-3">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="rounded-3xl border border-border bg-surface/80 p-5 shadow-card backdrop-blur">
+              <li key={t} className="rounded-3xl border border-border bg-surface/80 p-5 shadow-card">
                 <span className="grid size-10 place-items-center rounded-2xl bg-primary text-lg font-black text-primary-foreground">{i + 1}</span>
                 <h3 className="mt-3 font-bold">{t}</h3>
                 <p className="mt-1 text-sm text-muted">{d}</p>
@@ -200,7 +200,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
           </h2>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-3xl border border-border bg-surface/80 p-4 shadow-card backdrop-blur sm:p-5">
+              <div key={title} className="rounded-3xl border border-border bg-surface/80 p-4 shadow-card sm:p-5">
                 <span className="grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>

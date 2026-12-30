@@ -33,7 +33,7 @@ export default function InstallPage() {
           <p className="mt-2 text-muted text-pretty">Gratis, sin App Store ni Play Store. Tenla en tu pantalla de inicio en 10 segundos.</p>
         </section>
 
-        <section className="rounded-3xl border border-border bg-surface/90 p-5 shadow-card backdrop-blur" aria-label="Cómo instalar">
+        <section className="rounded-3xl border border-border bg-surface/90 p-5 shadow-card" aria-label="Cómo instalar">
           <InstallAppCard />
         </section>
 

@@ -326,7 +326,7 @@ function HabitCard({
         aria-pressed={done}
         aria-label={done ? `Desmarcar ${habit.name}` : `Marcar ${habit.name} como completado`}
         className={cn(
-          "grid size-12 shrink-0 place-items-center self-center rounded-2xl border-2 transition-all active:scale-90 disabled:cursor-not-allowed disabled:opacity-50",
+          "grid size-12 shrink-0 place-items-center self-center rounded-2xl border-2 transition-[background-color,border-color,color,transform] active:scale-90 disabled:cursor-not-allowed disabled:opacity-50",
           done
             ? "border-success bg-success text-white dark:text-background"
             : "border-border bg-surface-2 text-transparent hover:border-primary hover:text-primary/40",

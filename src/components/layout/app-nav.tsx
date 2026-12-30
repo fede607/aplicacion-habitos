@@ -38,7 +38,7 @@ export function SidebarNav({ locked = false, personal = false }: { locked?: bool
 export function BottomNav({ locked = false, personal = false }: { locked?: boolean; personal?: boolean }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/90 backdrop-blur-lg lg:hidden">
+    <nav aria-label="Principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {navItemsFor(personal).filter((i) => i.mobile).map(({ href, label, icon: Icon, free, match }) => {
           const active = isActive(pathname, match);

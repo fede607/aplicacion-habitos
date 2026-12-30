@@ -44,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="pt-safe sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-lg">
+        <header className="pt-safe sticky top-0 z-30 border-b border-border bg-background">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
             <Link href="/today" className="lg:hidden" aria-label="Year Arc, inicio">
               <Logo className="[&_span]:text-base" />
