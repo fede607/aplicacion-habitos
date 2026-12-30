@@ -78,7 +78,7 @@ export function LoginForm({ next, defaultEmail }: { next?: string; defaultEmail?
         <Input id="password" name="password" type="password" autoComplete="current-password" required aria-invalid={!!errors.password} />
       </Field>
       <div className="-mt-1 text-right">
-        <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+        <Link href="/forgot-password" className="inline-block py-2 text-sm font-medium text-primary hover:underline">
           ¿Has olvidado la contraseña?
         </Link>
       </div>

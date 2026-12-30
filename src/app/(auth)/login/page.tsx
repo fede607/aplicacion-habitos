@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
       <p className="text-center text-sm text-muted">
         ¿No tienes cuenta?{" "}
-        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-semibold text-primary hover:underline">
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="inline-block py-2 font-semibold text-primary hover:underline">
           Regístrate
         </Link>
       </p>

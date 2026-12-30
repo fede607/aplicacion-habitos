@@ -31,11 +31,11 @@ export function LegalPage({ title, children }: { title: string; children: React.
       </header>
       {children}
       <footer className="border-t border-border pt-4 text-xs text-muted">
-        <Link href="/privacidad" className="underline">
+        <Link href="/privacidad" className="inline-block py-2.5 underline">
           Privacidad
         </Link>{" "}
         ·{" "}
-        <Link href="/terminos" className="underline">
+        <Link href="/terminos" className="inline-block py-2.5 underline">
           Términos
         </Link>{" "}
         · <Link href="/">Year Arc</Link>
@@ -47,15 +47,15 @@ export function LegalPage({ title, children }: { title: string; children: React.
 export function LegalLinks({ className }: { className?: string }) {
   return (
     <p className={className}>
-      <Link href="/opiniones" className="underline">
+      <Link href="/opiniones" className="inline-block py-2.5 underline">
         Opiniones
       </Link>{" "}
       ·{" "}
-      <Link href="/privacidad" className="underline">
+      <Link href="/privacidad" className="inline-block py-2.5 underline">
         Privacidad
       </Link>{" "}
       ·{" "}
-      <Link href="/terminos" className="underline">
+      <Link href="/terminos" className="inline-block py-2.5 underline">
         Términos
       </Link>
     </p>

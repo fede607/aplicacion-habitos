@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactLine, LEGAL_OWNER, LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Política de privacidad", robots: { index: true, follow: true } };
+export const metadata: Metadata = { title: "Política de privacidad", description: "Qué datos guarda Year Arc, para qué los usa y cómo puedes borrarlos o exportarlos.", robots: { index: true, follow: true } };
 
 export default function PrivacyPage() {
   return (

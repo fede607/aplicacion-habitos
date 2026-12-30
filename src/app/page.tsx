@@ -143,7 +143,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
               <Button asChild size="xl" variant="pro" className="px-8">
                 <Link href={registerHref}>{spots && spots.left > 0 ? "Coger mi plaza gratis" : "Empezar gratis"}</Link>
               </Button>
-              <Link href="/instalar" className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-muted hover:text-foreground sm:px-4">
+              <Link href="/instalar" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-muted hover:text-foreground sm:px-4">
                 <Smartphone className="size-4" aria-hidden="true" /> Instalar la app en el móvil
               </Link>
             </div>

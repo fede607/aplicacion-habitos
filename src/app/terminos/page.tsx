@@ -3,7 +3,7 @@ import { ContactLine, LEGAL_OWNER, LegalPage } from "@/components/legal/legal-pa
 import { PRO_MONTH_EUR, PRO_YEAR_EUR } from "@/lib/billing/paypal-me";
 import { getPaymentsOpen } from "@/lib/billing/payments";
 
-export const metadata: Metadata = { title: "Términos de uso", robots: { index: true, follow: true } };
+export const metadata: Metadata = { title: "Términos de uso", description: "Condiciones de uso de Year Arc: cuenta, grupos, contenido y límites del servicio.", robots: { index: true, follow: true } };
 
 export const revalidate = 600;
 
