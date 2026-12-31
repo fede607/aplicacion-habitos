@@ -81,7 +81,7 @@ export function HabitsManager({ groupId, habits, today, personal = false }: { gr
     <div className="grid gap-3">
       <ul className="grid gap-2">
         {habits.map((h, i) => (
-          <li key={h.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3", !h.is_active && "opacity-60")}>
+          <li key={h.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3", !h.is_active && "border-dashed bg-surface-2 text-muted")}>
             <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: `${h.color}22`, color: h.color }}>
               <HabitIcon name={h.icon} className="size-5" />
             </span>

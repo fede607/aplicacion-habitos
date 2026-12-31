@@ -128,7 +128,7 @@ export default async function ChallengesPage() {
               <li
                 key={a.code}
                 title={a.description}
-                className={cn("grid justify-items-center gap-1 rounded-2xl border border-border p-3 text-center", got ? "bg-surface" : "bg-surface-2 opacity-60")}
+                className={cn("grid justify-items-center gap-1 rounded-2xl border border-border p-3 text-center", got ? "bg-surface" : "border-dashed bg-surface-2 text-muted")}
               >
                 <span className={cn("text-3xl", !got && "grayscale")} aria-hidden="true">
                   {got ? a.emoji : "🔒"}

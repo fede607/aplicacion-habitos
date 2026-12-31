@@ -241,7 +241,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
               return (
                 <li
                   key={a.code}
-                  className={cn("rounded-2xl border border-border p-3 transition-opacity", got ? "bg-primary-soft/60" : "bg-surface-2 opacity-60")}
+                  className={cn("rounded-2xl border border-border p-3", got ? "bg-primary-soft/60" : "border-dashed bg-surface-2 text-muted")}
                 >
                   <p className={cn("text-2xl", !got && "grayscale")} aria-hidden="true">
                     {a.emoji}
