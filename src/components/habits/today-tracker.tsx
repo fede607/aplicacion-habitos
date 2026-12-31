@@ -218,7 +218,8 @@ function HabitCard({
       className={cn(
         "group relative flex gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-card transition-colors",
         done && "border-success/40 bg-success-soft/40",
-        status === "skipped" && "opacity-70",
+        // Sin `opacity` en toda la tarjeta: crea una capa translúcida que corrompe el dibujado al hacer scroll en algunos móviles Android.
+        status === "skipped" && "border-dashed bg-surface-2",
       )}
     >
       <span
@@ -229,7 +230,7 @@ function HabitCard({
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className={cn("font-semibold leading-tight break-words", done && "text-success")}>{habit.name}</p>
+        <p className={cn("font-semibold leading-tight break-words", done && "text-success", status === "skipped" && "text-muted")}>{habit.name}</p>
         <p className="mt-0.5 text-xs text-muted">
           {[habit.goal, describeFrequency(habit)].filter(Boolean).join(" · ")}
           {weeklyDone !== null ? (

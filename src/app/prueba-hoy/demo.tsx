@@ -21,7 +21,7 @@ const HABITS: TrackerHabit[] = [
   { ...base, id: "h12", name: "Claude", icon: "rocket", color: "#f87171", frequency: "weekly_target", weekly_target: 5, goal: "30" },
 ];
 
-const STATUSES = { h1: "done", h4: "done", h7: "done", h9: "done" } as const;
+const STATUSES = { h1: "done", h4: "done", h7: "done", h9: "done", h2: "skipped", h3: "skipped", h5: "skipped", h6: "skipped" } as const;
 
 // Guardado simulado: sin red ni base de datos.
 const FAKE_API: SyncApi = {
