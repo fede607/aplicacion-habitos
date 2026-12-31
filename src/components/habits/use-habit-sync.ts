@@ -4,9 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { setHabitProgress, setHabitStatus } from "@/app/actions/tracking";
 import type { HabitLogStatus } from "@/lib/database.types";
+import type { ActionResult } from "@/lib/errors";
 
 export type SaveState = "idle" | "saving" | "saved" | "retrying" | "error";
 type Status = HabitLogStatus | null;
+
+/** Operaciones de guardado; por defecto las reales. Una página de pruebas puede inyectar unas simuladas. */
+export type SyncApi = {
+  setHabitStatus: (i: { habitId: string; date: string; status: Status }) => Promise<ActionResult<{ status: Status }>>;
+  setHabitProgress: (i: { habitId: string; date: string; value: number | null }) => Promise<ActionResult<{ status: Status; value: number | null }>>;
+};
+const REAL_API: SyncApi = { setHabitStatus, setHabitProgress };
 
 const RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000];
 
@@ -18,7 +26,7 @@ const RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000];
  *  - Errores de validación/permisos: se revierte al último estado confirmado.
  *  - Varios clics seguidos: sólo se envía el último estado deseado.
  */
-export function useHabitSync(date: string, initial: Record<string, Status>, initialValues: Record<string, number | null> = {}) {
+export function useHabitSync(date: string, initial: Record<string, Status>, initialValues: Record<string, number | null> = {}, api: SyncApi = REAL_API) {
   const [statuses, setStatuses] = useState<Record<string, Status>>(initial);
   const [values, setValues] = useState<Record<string, number | null>>(initialValues);
   const confirmedValues = useRef<Record<string, number | null>>({ ...initialValues });
@@ -58,7 +66,7 @@ export function useHabitSync(date: string, initial: Record<string, Status>, init
       inFlight.current.add(habitId);
       setSaveState(habitId, attempts.current[habitId] ? "retrying" : "saving");
       try {
-        const res = await setHabitStatus({ habitId, date, status: target });
+        const res = await api.setHabitStatus({ habitId, date, status: target });
         if (res.ok) {
           confirmed.current[habitId] = target;
           attempts.current[habitId] = 0;
@@ -87,7 +95,7 @@ export function useHabitSync(date: string, initial: Record<string, Status>, init
         flushRef.current(habitId);
       }
     },
-    [date, refreshPending, setSaveState],
+    [api, date, refreshPending, setSaveState],
   );
 
   useEffect(() => {
@@ -102,7 +110,7 @@ export function useHabitSync(date: string, initial: Record<string, Status>, init
       valueInFlight.current.add(habitId);
       setSaveState(habitId, valueAttempts.current[habitId] ? "retrying" : "saving");
       try {
-        const res = await setHabitProgress({ habitId, date, value: sent });
+        const res = await api.setHabitProgress({ habitId, date, value: sent });
         if (res.ok) {
           confirmedValues.current[habitId] = res.data.value;
           confirmed.current[habitId] = res.data.status;
@@ -130,7 +138,7 @@ export function useHabitSync(date: string, initial: Record<string, Status>, init
         sendValueRef.current(habitId);
       }
     },
-    [date, refreshPending, setSaveState],
+    [api, date, refreshPending, setSaveState],
   );
 
   useEffect(() => {

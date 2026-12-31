@@ -7,7 +7,7 @@ import { isRequiredOn } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { ProgressRing } from "@/components/ui/progress";
 import { HabitIcon } from "./habit-icon";
-import { useHabitSync, type SaveState } from "./use-habit-sync";
+import { useHabitSync, type SaveState, type SyncApi } from "./use-habit-sync";
 
 type Status = HabitLogStatus | null;
 
@@ -36,14 +36,17 @@ export function TodayTracker({
   initialStatuses,
   initialValues = {},
   editable,
+  api,
 }: {
   date: string;
   habits: TrackerHabit[];
   initialStatuses: Record<string, Status>;
   initialValues?: Record<string, number | null>;
   editable: boolean;
+  /** Sólo para la página de pruebas: guardado simulado. */
+  api?: SyncApi;
 }) {
-  const { statuses, values, saveStates, update, updateValue, pendingCount } = useHabitSync(date, initialStatuses, initialValues);
+  const { statuses, values, saveStates, update, updateValue, pendingCount } = useHabitSync(date, initialStatuses, initialValues, api);
 
   const required = habits.filter((h) => isRequiredOn(h, date));
   const weekly = habits.filter((h) => h.frequency === "weekly_target");
