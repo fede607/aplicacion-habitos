@@ -19,7 +19,7 @@ const PERKS = [
 
 export default function InstallPage() {
   return (
-    <div className="aurora min-h-dvh">
+    <div className="aurora min-h-svh">
       <header className="mx-auto flex max-w-xl items-center justify-between px-4 py-5">
         <Link href="/" aria-label="Year Arc, inicio">
           <Logo />

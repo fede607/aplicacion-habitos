@@ -122,7 +122,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
   const registerHref = src ? `/register?src=${src}` : "/register";
   const [{ reviews, stats }, PAYMENTS_OPEN, spots] = await Promise.all([getPublicProof(), getPaymentsOpen(), getSignupSpots()]);
   return (
-    <div className="aurora min-h-dvh">
+    <div className="aurora min-h-svh">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
         <Logo />
         <Button asChild variant="ghost">

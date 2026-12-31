@@ -18,7 +18,7 @@ export default async function ReviewsPage() {
   const { reviews, stats } = await getPublicProof();
   const hasAvg = stats?.avg_rating !== null && stats?.avg_rating !== undefined && (stats?.ratings ?? 0) >= 3;
   return (
-    <div className="aurora min-h-dvh">
+    <div className="aurora min-h-svh">
       <main className="mx-auto grid max-w-4xl gap-8 px-4 py-8 sm:px-6">
         <Link href="/" aria-label="Year Arc, inicio">
           <Logo />

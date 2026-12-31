@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const personal = activeGroup?.is_personal ?? false;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr]">
       <a href="#main" className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Saltar al contenido
       </a>

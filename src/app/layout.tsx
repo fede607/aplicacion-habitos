@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="es" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="min-h-dvh font-sans antialiased">
+      <body className="min-h-svh font-sans antialiased">
         <Providers nonce={nonce}>{children}</Providers>
         {/* Analítica sin cookies de Vercel (visitas y páginas; sin datos personales). */}
         <Analytics />
